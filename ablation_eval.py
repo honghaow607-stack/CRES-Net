@@ -1,10 +1,4 @@
-#!/usr/bin/env python3
-"""Extended evaluation and ablation script for CRES-Net:
-1. Mechanism-isolating ablations (CRRC residual encoding & reference; RASC sub-components)
-2. Operating-point security analysis (AUC-ROC, EER, TPR@FPR=1%/5%/10%, FPR@TPR=80%/90%)
-3. Cross-language generalization (Chinese -> English, English -> Chinese)
-4. Cross-method evaluation (PMS 4-dim & HPS)
-"""
+
 import argparse
 import json
 import os
@@ -18,7 +12,6 @@ import torch.nn.functional as F
 import torch.optim as optim
 from torch.utils.data import DataLoader, Subset, TensorDataset
 
-# Exact hyperparameters from GitHub CRES-Net.py
 BATCH_SIZE = 256
 TRAIN_EPOCHS = 100
 NUM_CLASS = 2
