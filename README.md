@@ -47,18 +47,18 @@ All controlled comparisons below are evaluated on the exact same fixed split (`s
 
 ### 4.1 Operating-Point Security Analysis (1-s CNV-QIM: CRES-Net vs. DVSF)
 
-| Rate | Method | AUC (%) | EER (%) | TPR@1%FPR (%) | TPR@5%FPR (%) | FPR@80%TPR (%) |
-| :---: | :--- | :---: | :---: | :---: | :---: | :---: |
-| **10%** | DVSF | 87.79 | 21.57 | 39.00 | 57.40 | 22.83 |
-| **10%** | **CRES-Net** | **93.06** | **15.43** | **58.10** | **71.67** | **10.33** |
-| **20%** | DVSF | 97.18 | 9.14 | 68.62 | 85.38 | 2.98 |
-| **20%** | **CRES-Net** | **98.95** | **5.57** | **84.46** | **93.88** | **0.43** |
-| **30%** | DVSF | 99.44 | 4.00 | 90.70 | 97.20 | 0.07 |
-| **30%** | **CRES-Net** | **99.81** | **2.23** | **95.77** | **99.13** | **0.00** |
-| **40%** | DVSF | 99.85 | 1.72 | 97.72 | 99.26 | 0.00 |
-| **40%** | **CRES-Net** | **99.95** | **1.11** | **98.74** | **99.88** | **0.00** |
-| **50%** | DVSF | 99.98 | 0.70 | 99.44 | 99.94 | 0.00 |
-| **50%** | **CRES-Net** | **99.99** | **0.42** | **99.84** | **99.98** | **0.00** |
+| Rate | Method | AUC (%) | EER (%) | TPR@1%FPR (%) | TPR@5%FPR (%) | TPR@10%FPR (%) | FPR@80%TPR (%) | FPR@90%TPR (%) |
+| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **10%** | DVSF | 87.79 | 21.57 | 39.00 | 57.40 | 66.77 | 22.83 | 38.23 |
+| **10%** | **CRES-Net** | **93.06** | **15.43** | **58.10** | **71.67** | **79.73** | **10.33** | **23.60** |
+| **20%** | DVSF | 97.18 | 9.14 | 68.62 | 85.38 | 91.72 | 2.98 | 8.25 |
+| **20%** | **CRES-Net** | **98.95** | **5.57** | **84.46** | **93.88** | **97.48** | **0.43** | **2.25** |
+| **30%** | DVSF | 99.44 | 4.00 | 90.70 | 97.20 | 98.87 | 0.07 | 0.87 |
+| **30%** | **CRES-Net** | **99.81** | **2.23** | **95.77** | **99.13** | **99.70** | **0.00** | **0.13** |
+| **40%** | DVSF | 99.85 | 1.72 | 97.72 | 99.26 | 99.63 | 0.00 | 0.00 |
+| **40%** | **CRES-Net** | **99.95** | **1.11** | **98.74** | **99.88** | **99.97** | **0.00** | **0.00** |
+| **50%** | DVSF | 99.98 | 0.70 | 99.44 | 99.94 | 99.98 | 0.00 | 0.00 |
+| **50%** | **CRES-Net** | **99.99** | **0.42** | **99.84** | **99.98** | **100.00** | **0.00** | **0.00** |
 
 ### 4.2 Mechanism-Isolating Ablations (1-s CNV-QIM, 10%–50%)
 
@@ -105,6 +105,18 @@ All controlled comparisons below are evaluated on the exact same fixed split (`s
 | **English → Chinese (`en2zh`)** | 40% | 96.19 / 99.80 / 94.94 | **97.29 / 99.91 / 97.88** |
 | **English → Chinese (`en2zh`)** | **Mean** | 89.15 | **91.68** |
 
+### 4.5 Hyperparameter Configuration & Validation Protocol
+
+| Hyperparameter | Value / Range | Role & Selection Basis |
+| :--- | :---: | :--- |
+| Embedding dim $d$ | `24` | Per-field codeword embedding ($3d=72$ input to $\phi$, $4d=96$ input to $g_\theta$). |
+| Hidden dim $H$ | `96` | Residual-encoder & temporal-block width (total model size: 259K params). |
+| Attention temp $\tau$ | `0.70` | Sharpens frame-score attention $\alpha_t$ toward sparse Stego bursts. |
+| Ordering margin $m$ | `0.10` | Enforces monotonic logit-difference separation across Cover and Stego rates. |
+| Focal exponent $\gamma$ | `1.0` | Soft-target focal loss weighting for hard low-rate examples. |
+| Crop ratio range | `0.1–1.0` ($p=0.5$) | Exposes detector to variable sparse spans; validated against `w/o Cropping` in Section 4.2. |
+| Loss weights $(\lambda_{\text{ref}}, \lambda_{\text{ord}})$ | `(0.12, 0.10)` | Selected on validation grid $\lambda_{\text{ref}}\in\{0.05,0.10,0.12,0.20\}$, $\lambda_{\text{ord}}\in\{0.05,0.10,0.20\}$, then fixed across all seeds, rates, 0.1-s, cross-language, and PMS runs without per-dataset retuning. |
+
 ---
 
 ## 5. Usage
@@ -146,3 +158,9 @@ python ablation_eval.py \
   --test-prefix PMS \
   --rates 0.1,0.2,0.3,0.4,0.5
 ```
+
+---
+
+## 6. High-Resolution Architecture Figure (Fig. 1)
+
+Enlarged vector versions of Fig. 1 (minimum label size $\ge 9.46$ pt at 178 mm full-page width) are provided in [`figures/fig1_architecture.pdf`](figures/fig1_architecture.pdf) and [`figures/fig1_architecture.svg`](figures/fig1_architecture.svg).
